@@ -41,6 +41,8 @@ import '@jseramn/omai-tokens/base.css';
 import '@jseramn/omai/styles.css';
 
 import { OmaiProvider, ToastProvider, Button, Waybar, TilingGrid, WindowPane } from '@jseramn/omai';`;
+const INSTALL_COMMAND = 'npm install @jseramn/omai @jseramn/omai-tokens';
+const INSTALL_PROMPT = `Review the existing project before changing files. Read https://omai.jseramn.tech/docs/installation and the component pages relevant to the requested interface. Install @jseramn/omai and @jseramn/omai-tokens when using React components, or install only @jseramn/omai-tokens for CSS tokens. Preserve the project's framework and conventions, import the documented CSS layers, then run its existing typecheck, tests, and build. Do not invent component exports; verify each import against the Omai component documentation.`;
 
 const PATTERNS: readonly NonNullable<PixelFieldProps['pattern']>[] = [
   'wave',
@@ -55,6 +57,19 @@ export function HeroSection({ onNavigateSection, onOpenWalker }: HeroSectionProp
   const { toast } = useToast();
   const [pattern, setPattern] = useState<NonNullable<PixelFieldProps['pattern']>>('wave');
   const [paused, setPaused] = useState(false);
+  const [copyStatus, setCopyStatus] = useState('');
+  const [copyFallback, setCopyFallback] = useState('');
+
+  const copyText = async (value: string, label: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopyStatus(`${label} copied.`);
+      setCopyFallback('');
+    } catch {
+      setCopyStatus('Clipboard unavailable. Select and copy the text below.');
+      setCopyFallback(value);
+    }
+  };
 
   const fireWelcomeToast = () => {
     toast({
@@ -115,7 +130,7 @@ export function HeroSection({ onNavigateSection, onOpenWalker }: HeroSectionProp
               id="hero-heading"
               className="mt-5 max-w-3xl border border-omai-border-subtle bg-omai-bg-deep/92 px-5 py-4 font-sans text-2xl font-semibold tracking-tight text-omai-text sm:text-4xl"
             >
-              Unix Tiling Precision Meets Modern Web Architecture.
+              Omai React components for keyboard-first interfaces.
             </h1>
 
             <p className="mt-3 max-w-2xl border border-omai-border-subtle bg-omai-bg-deep/90 px-4 py-2.5 font-mono text-xs leading-relaxed text-omai-text-secondary sm:text-sm">
@@ -124,9 +139,21 @@ export function HeroSection({ onNavigateSection, onOpenWalker }: HeroSectionProp
               razor 0px corners, 1px hairline borders, 16 official <code className="text-omai-brand">colors.toml</code>{' '}
               palettes, and 40 keyboard-first React 19 components.
             </p>
-            <div className="mt-4 flex flex-wrap justify-center gap-4 font-mono text-sm">
-              <a className="text-omai-brand underline underline-offset-4" href="https://github.com/jseramn/omai">View source on GitHub</a>
-              <a className="text-omai-brand underline underline-offset-4" href="https://www.npmjs.com/package/@jseramn/omai">Install React components</a>
+            <div className="mt-4 flex flex-wrap justify-center gap-3 font-mono text-sm">
+              <a className="inline-flex min-h-11 items-center border border-omai-brand bg-omai-brand px-4 font-mono text-sm font-semibold text-omai-bg-deep transition-colors hover:bg-omai-brand/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-omai-brand" href="/docs/installation">Get started</a>
+              <a className="inline-flex min-h-11 items-center border border-omai-border-strong bg-omai-surface px-4 font-mono text-sm font-semibold text-omai-text transition-colors hover:border-omai-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-omai-brand" href="https://github.com/jseramn/omai" target="_blank" rel="noreferrer">GitHub</a>
+            </div>
+
+            <div className="mt-5 w-full max-w-2xl border border-omai-border-strong bg-omai-bg-deep px-4 py-3 text-left shadow-lg">
+              <p className="font-mono text-xs font-bold uppercase tracking-wider text-omai-text">Install Omai</p>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <code className="min-w-0 flex-1 overflow-x-auto bg-omai-surface px-3 py-2 font-mono text-sm text-omai-brand">{INSTALL_COMMAND}</code>
+                <Button type="button" variant="primary" size="md" onClick={() => void copyText(INSTALL_COMMAND, 'Install command')}>Copy install</Button>
+              </div>
+              <p className="mt-2 font-mono text-xs text-omai-text-secondary">Tokens only: <code>npm install @jseramn/omai-tokens</code></p>
+              <Button type="button" variant="secondary" size="md" className="mt-2" onClick={() => void copyText(INSTALL_PROMPT, 'Agent install prompt')}>Copy install prompt for an agent</Button>
+              <p className="mt-2 font-mono text-xs text-omai-text-secondary" role="status" aria-live="polite">{copyStatus}</p>
+              {copyFallback ? <textarea aria-label="Text to copy" readOnly value={copyFallback} className="mt-2 min-h-20 w-full border border-omai-border-subtle bg-omai-surface p-2 font-mono text-xs text-omai-text" onFocus={(event) => event.currentTarget.select()} /> : null}
             </div>
 
             {/* Primary CTA Row */}
@@ -282,6 +309,7 @@ export function HeroSection({ onNavigateSection, onOpenWalker }: HeroSectionProp
 
       {/* Quick-Start CodeBlock + Architecture Cards */}
       <div className="mx-auto max-w-omai px-4 py-10 sm:px-6">
+        <h2 className="sr-only">Quick start and architecture</h2>
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <div className="min-w-0 lg:col-span-6">
             <div className="mb-2 flex items-center justify-between">

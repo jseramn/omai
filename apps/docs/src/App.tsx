@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { Analytics } from '@vercel/analytics/react';
+import { isThemeId, type OmaiThemeId } from '@jseramn/omai-tokens';
 import {
   Badge,
   Button,
@@ -10,7 +11,6 @@ import {
   ToastProvider,
   useOmaiTheme,
   useToast,
-  Walker,
   type WalkerItem,
   Waybar,
   WaybarClock,
@@ -35,10 +35,14 @@ import {
   type DocsSectionId,
 } from './data/catalogMeta';
 import { ComponentsCatalogSection } from './sections/ComponentsCatalogSection';
-import { FoundationsSection } from './sections/FoundationsSection';
+import { DeferredSection } from './sections/DeferredSection';
 import { HeroSection } from './sections/HeroSection';
-import { TemplatesSection } from './sections/TemplatesSection';
-import { UsageSection } from './sections/UsageSection';
+
+const FoundationsSection = lazy(() => import('./sections/FoundationsSection').then((module) => ({ default: module.FoundationsSection })));
+const TemplatesSection = lazy(() => import('./sections/TemplatesSection').then((module) => ({ default: module.TemplatesSection })));
+const UsageSection = lazy(() => import('./sections/UsageSection').then((module) => ({ default: module.UsageSection })));
+const Walker = lazy(() => import('@jseramn/omai/walker').then((module) => ({ default: module.Walker })));
+const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 function DocsWorkspaceShell() {
   const {
@@ -60,6 +64,18 @@ function DocsWorkspaceShell() {
   const [walkerOpen, setWalkerOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  useEffect(() => {
+    const openWalker = (event: KeyboardEvent) => {
+      const isMod = (event.metaKey || event.ctrlKey) && !(event.metaKey && event.ctrlKey);
+      if (isMod && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setWalkerOpen((open) => !open);
+      }
+    };
+    document.addEventListener('keydown', openWalker);
+    return () => document.removeEventListener('keydown', openWalker);
+  }, []);
+
   const scrollToElementId = (elementId: string) => {
     requestAnimationFrame(() => {
       const el = document.getElementById(elementId);
@@ -79,6 +95,17 @@ function DocsWorkspaceShell() {
       scrollToElementId('cat-omai');
       return;
     }
+    if (sectionId === 'foundations' || sectionId === 'templates' || sectionId === 'usage') {
+      window.requestAnimationFrame(() => {
+        scrollToElementId(`deferred-${sectionId}`);
+        window.dispatchEvent(
+          new CustomEvent('omai:load-catalog-category', {
+            detail: { category: sectionId, targetId: sectionId },
+          }),
+        );
+      });
+      return;
+    }
     scrollToElementId(sectionId);
   };
 
@@ -88,7 +115,21 @@ function DocsWorkspaceShell() {
     if (category && activeCategory !== 'all' && activeCategory !== category) {
       setActiveCategory('all');
     }
-    scrollToElementId(compId);
+    if (!category) {
+      scrollToElementId(compId);
+      return;
+    }
+
+    // The demo's code chunk is loaded on demand, so first bring its category
+    // into view and ask its deferred section to scroll after the demo mounts.
+    window.requestAnimationFrame(() => {
+      scrollToElementId(`cat-${category}`);
+      window.dispatchEvent(
+        new CustomEvent('omai:load-catalog-category', {
+          detail: { category, targetId: compId },
+        }),
+      );
+    });
   };
 
   const toggleRadiusMode = () => {
@@ -125,6 +166,10 @@ function DocsWorkspaceShell() {
 
   // Global Walker Command Palette Items (Sections + All 40 Components + All 16 Themes + Actions)
   const walkerItems = useMemo<readonly WalkerItem[]>(() => {
+    // The command index is only needed after the palette opens. Building its
+    // icons, labels and keywords on the initial render delays the homepage.
+    if (!walkerOpen) return [];
+
     const sectionCommands: WalkerItem[] = DOCS_SECTIONS.map((sec) => ({
       id: `nav-sec-${sec.id}`,
       label: `Go to ${sec.label}`,
@@ -211,7 +256,7 @@ function DocsWorkspaceShell() {
       ...componentCommands,
       ...themeCommands,
     ];
-  }, [meta.name, radius, gaps, themes, activeCategory]);
+  }, [walkerOpen, meta.name, radius, gaps, themes, activeCategory]);
 
   return (
     <div className="min-h-screen bg-omai-bg pb-12 text-omai-text">
@@ -227,6 +272,10 @@ function DocsWorkspaceShell() {
               aria-label="Open OMAI Walker Command Palette"
               onClick={() => setWalkerOpen(true)}
             />
+            <nav aria-label="Human and agent views" className="flex items-center gap-1 border-x border-omai-border-subtle px-1 font-mono text-[11px]">
+              <a href="/" aria-current="page" className="px-2 py-1 text-omai-text">Human</a>
+              <a href="/agent" className="px-2 py-1 text-omai-brand hover:bg-omai-surface-2">Agent</a>
+            </nav>
             {/* Desktop Section Workspace Pills */}
             <nav
               aria-label="Primary documentation sections"
@@ -360,14 +409,18 @@ function DocsWorkspaceShell() {
       </Drawer>
 
       {/* Global Walker Command Palette (Ctrl+K / Cmd+K) */}
-      <Walker
-        open={walkerOpen}
-        onOpenChange={setWalkerOpen}
-        hotkey="mod+k"
-        title="OMAI Walker — Command & Component Launcher"
-        placeholder="Jump to any of 40 components, 16 themes, sections, or system actions..."
-        items={walkerItems}
-      />
+      {walkerOpen && (
+        <Suspense fallback={null}>
+          <Walker
+            open
+            onOpenChange={setWalkerOpen}
+            hotkey={false}
+            title="OMAI Walker — Command & Component Launcher"
+            placeholder="Jump to any of 40 components, 16 themes, sections, or system actions..."
+            items={walkerItems}
+          />
+        </Suspense>
+      )}
 
       {/* Main Page Content Sections with alternating --omai-bg-deep / --omai-bg banding */}
       <main>
@@ -376,7 +429,9 @@ function DocsWorkspaceShell() {
           onOpenWalker={() => setWalkerOpen(true)}
         />
 
-        <FoundationsSection />
+        <DeferredSection category="foundations" label="foundations">
+          <FoundationsSection />
+        </DeferredSection>
 
         <ComponentsCatalogSection
           activeCategory={activeCategory}
@@ -386,9 +441,13 @@ function DocsWorkspaceShell() {
           onOpenGlobalWalker={() => setWalkerOpen(true)}
         />
 
-        <TemplatesSection />
+        <DeferredSection category="templates" label="template">
+          <TemplatesSection />
+        </DeferredSection>
 
-        <UsageSection />
+        <DeferredSection category="usage" label="usage">
+          <UsageSection />
+        </DeferredSection>
       </main>
 
       {/* Footer */}
@@ -458,8 +517,33 @@ function DocsWorkspaceShell() {
 }
 
 export function App() {
+  const [theme, setTheme] = useState<OmaiThemeId>('tokyo-night');
+  const [radius, setRadius] = useState<'sharp' | 'soft'>('sharp');
+  const [gaps, setGaps] = useState<'default' | 'none' | 'wide'>('default');
+
+  useClientLayoutEffect(() => {
+    try {
+      const savedTheme = window.localStorage.getItem('omai-theme');
+      const savedRadius = window.localStorage.getItem('omai-theme:radius');
+      const savedGaps = window.localStorage.getItem('omai-theme:gaps');
+      if (isThemeId(savedTheme)) setTheme(savedTheme);
+      if (savedRadius === 'sharp' || savedRadius === 'soft') setRadius(savedRadius);
+      if (savedGaps === 'default' || savedGaps === 'none' || savedGaps === 'wide') setGaps(savedGaps);
+    } catch {
+      // Keep the rendered defaults when storage is unavailable.
+    }
+  }, []);
+
   return (
-    <OmaiProvider defaultTheme="tokyo-night" defaultRadius="sharp" transition="wipe">
+    <OmaiProvider
+      theme={theme}
+      onThemeChange={setTheme}
+      radius={radius}
+      onRadiusChange={setRadius}
+      gaps={gaps}
+      onGapsChange={setGaps}
+      transition="wipe"
+    >
       <ToastProvider placement="top-right" max={5}>
         <DocsWorkspaceShell />
         <Analytics />

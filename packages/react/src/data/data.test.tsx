@@ -126,7 +126,7 @@ describe('StatCard', () => {
 
     expect(screen.getByText('42')).toBeInTheDocument();
     expect(screen.getByText('+4%')).toBeInTheDocument();
-    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '42');
+    expect(screen.getByRole('progressbar', { name: 'CPU' })).toHaveAttribute('aria-valuenow', '42');
   });
 });
 

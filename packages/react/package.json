@@ -1,6 +1,6 @@
 {
   "name": "@jseramn/omai",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "OMAI (Omarchy Based Agent Interface) React 19 component library: razor-sharp, keyboard-first UI themed by --omai-* tokens. Works with Tailwind v4 or plain CSS.",
   "license": "SEE LICENSE IN LICENSE",
   "author": "jseramn",
@@ -44,6 +44,11 @@
       "source": "./src/index.ts",
       "default": "./dist/index.js"
     },
+      "./walker": {
+        "types": "./dist/omai/Walker.d.ts",
+        "source": "./src/omai/Walker.tsx",
+        "default": "./dist/omai/Walker.js"
+      },
     "./styles.css": {
       "source": "./src/styles/index.css",
       "default": "./dist/styles.css"
@@ -53,7 +58,7 @@
   "scripts": {
     "build": "node ../../scripts/clean.mjs dist && vite build && tsc -p tsconfig.build.json && node scripts/build-css.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run",
+    "test": "vitest run && node --test package-exports.test.mjs",
     "test:watch": "vitest"
   },
   "dependencies": {

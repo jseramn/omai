@@ -162,14 +162,16 @@ describe('Primitives', () => {
 
   describe('Avatar', () => {
     it('renders image, falls back to initials on error or missing src, and shows status', () => {
-      const { rerender } = render(
+      const { rerender, container } = render(
         <Avatar src="https://example.com/a.png" name="Jseramn Omai" status="online" size="lg" shape="circle" />,
       );
-      const img = screen.getByRole('img');
+      expect(screen.getByRole('img', { name: 'Jseramn Omai, online' })).toBeInTheDocument();
+      const img = container.querySelector('img')!;
       expect(img).toHaveClass('omai-avatar__image');
       fireEvent.error(img);
       expect(screen.getByText('JO')).toHaveClass('omai-avatar__fallback');
-      expect(screen.getByLabelText('online')).toHaveAttribute('data-status', 'online');
+      expect(screen.getByRole('img', { name: 'Jseramn Omai, online' })).toHaveAttribute('data-status', 'online');
+      expect(container.querySelector('.omai-avatar__status')).toHaveAttribute('aria-hidden', 'true');
 
       rerender(<Avatar name="omai" />);
       expect(screen.getByText('OM')).toBeInTheDocument();

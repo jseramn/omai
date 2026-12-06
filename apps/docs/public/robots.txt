@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://omai.jseramn.tech/sitemap.xml

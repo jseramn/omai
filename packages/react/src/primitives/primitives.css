@@ -255,6 +255,19 @@
     --omai-badge-border: var(--omai-info);
   }
 
+  /* Keep small status labels readable on the light theme surfaces used by
+     scoped documentation previews. The normal theme accents remain unchanged
+     in dark mode; these light-mode values meet WCAG AA for 10px labels. */
+  [data-omai-mode="light"] .omai-badge[data-tone="brand"] {
+    --omai-badge-color: #164b9b;
+    --omai-badge-border: #164b9b;
+  }
+
+  [data-omai-mode="light"] .omai-badge[data-tone="warning"] {
+    --omai-badge-color: #8a4b00;
+    --omai-badge-border: #8a4b00;
+  }
+
   .omai-badge[data-variant="soft"] {
     background-color: var(--omai-badge-soft);
     color: var(--omai-badge-color);

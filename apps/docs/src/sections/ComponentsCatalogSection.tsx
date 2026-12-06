@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { lazy, useMemo, useState } from 'react';
 import {
   Badge,
   Button,
@@ -23,11 +23,14 @@ import {
   COMPONENT_CATEGORIES,
   type ComponentCategoryId,
 } from '../data/catalogMeta';
-import { FeedbackDemos } from './catalog/FeedbackDemos';
-import { FormsDemos } from './catalog/FormsDemos';
-import { DataDisplayDemos, NavigationDemos } from './catalog/NavigationAndDataDemos';
-import { OmaiShellDemos } from './catalog/OmaiShellDemos';
-import { PrimitivesDemos } from './catalog/PrimitivesDemos';
+import { DeferredSection } from './DeferredSection';
+
+const FeedbackDemos = lazy(() => import('./catalog/FeedbackDemos').then((module) => ({ default: module.FeedbackDemos })));
+const FormsDemos = lazy(() => import('./catalog/FormsDemos').then((module) => ({ default: module.FormsDemos })));
+const NavigationDemos = lazy(() => import('./catalog/NavigationAndDataDemos').then((module) => ({ default: module.NavigationDemos })));
+const DataDisplayDemos = lazy(() => import('./catalog/NavigationAndDataDemos').then((module) => ({ default: module.DataDisplayDemos })));
+const OmaiShellDemos = lazy(() => import('./catalog/OmaiShellDemos').then((module) => ({ default: module.OmaiShellDemos })));
+const PrimitivesDemos = lazy(() => import('./catalog/PrimitivesDemos').then((module) => ({ default: module.PrimitivesDemos })));
 
 export interface ComponentsCatalogSectionProps {
   activeCategory: 'all' | ComponentCategoryId;
@@ -246,7 +249,9 @@ export function ComponentsCatalogSection({
                     Atomic UI Primitives
                   </h3>
                 </div>
-                <PrimitivesDemos />
+                <DeferredSection category="primitives" label="primitive">
+                  <PrimitivesDemos />
+                </DeferredSection>
               </div>
             )}
 
@@ -266,7 +271,9 @@ export function ComponentsCatalogSection({
                     Form Controls &amp; Context Validation
                   </h3>
                 </div>
-                <FormsDemos />
+                <DeferredSection category="forms" label="form">
+                  <FormsDemos />
+                </DeferredSection>
               </div>
             )}
 
@@ -286,7 +293,9 @@ export function ComponentsCatalogSection({
                     Mako Notifications, Modals, Menus &amp; Meters
                   </h3>
                 </div>
-                <FeedbackDemos />
+                <DeferredSection category="feedback" label="feedback">
+                  <FeedbackDemos />
+                </DeferredSection>
               </div>
             )}
 
@@ -306,7 +315,9 @@ export function ComponentsCatalogSection({
                     Tabs, Breadcrumbs, Sidebar Trees &amp; Pagination
                   </h3>
                 </div>
-                <NavigationDemos />
+                <DeferredSection category="navigation" label="navigation">
+                  <NavigationDemos />
+                </DeferredSection>
               </div>
             )}
 
@@ -326,7 +337,9 @@ export function ComponentsCatalogSection({
                     Sortable Tables, Code Blocks, Telemetry Cards &amp; Specs
                   </h3>
                 </div>
-                <DataDisplayDemos />
+                <DeferredSection category="data" label="data display">
+                  <DataDisplayDemos />
+                </DeferredSection>
               </div>
             )}
 
@@ -346,7 +359,9 @@ export function ComponentsCatalogSection({
                     Hyprland Tiling, Waybar, Walker, Ghostty Terminal &amp; PixelField
                   </h3>
                 </div>
-                <OmaiShellDemos onOpenGlobalWalker={onOpenGlobalWalker} />
+                <DeferredSection category="omai" label="OMAI shell">
+                  <OmaiShellDemos onOpenGlobalWalker={onOpenGlobalWalker} />
+                </DeferredSection>
               </div>
             )}
           </div>

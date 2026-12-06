@@ -197,6 +197,7 @@ export function WaybarClock({
   return (
     <time
       ref={ref}
+      suppressHydrationWarning
       dateTime={current.toISOString()}
       className={cn('omai-waybar__clock', className)}
       {...rest}

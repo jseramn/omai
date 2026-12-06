@@ -123,6 +123,16 @@
     color: var(--omai-text-secondary);
   }
 
+  /* ANSI black/bright-black are intentionally dark palette swatches, but
+     rendered text still needs readable contrast on the terminal surface. */
+  .omai-terminal .omai-ansi[data-color='0'] {
+    color: var(--omai-text) !important;
+  }
+
+  .omai-terminal .omai-ansi[data-color='8'] {
+    color: var(--omai-text-secondary) !important;
+  }
+
   .omai-terminal__cursor {
     display: inline-block;
     vertical-align: text-bottom;

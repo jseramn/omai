@@ -7,14 +7,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -p tsconfig.json --noEmit && vite build",
+    "build": "tsc -p tsconfig.json --noEmit && node scripts/generate-agent-pages.mjs && vite build && vite build --ssr src/entry-server.tsx --outDir dist/.ssr && node scripts/prerender-home.mjs",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.0",
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
-    "@jseramn/omai": "0.1.0",
+    "@jseramn/omai": "0.1.1",
     "@jseramn/omai-tokens": "0.1.0",
     "@vercel/analytics": "^2.0.1",
     "lucide-react": "^1.78.0",

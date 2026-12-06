@@ -656,7 +656,8 @@ import { KeyValueList } from '@jseramn/omai';
 #### `Walker`
 Omarchy OS Walker command palette (`Super+Space` / `Ctrl+K`) with fuzzy searching, grouped items, keyboard navigation, and custom action execution.
 ```tsx
-import { Walker, useHotkey } from '@jseramn/omai';
+import { Walker, type WalkerItem } from '@jseramn/omai/walker';
+import { useHotkey } from '@jseramn/omai';
 import { Terminal, Settings, SunMoon } from 'lucide-react';
 
 function Launcher() {
@@ -677,6 +678,10 @@ function Launcher() {
   );
 }
 ```
+
+The `@jseramn/omai/walker` subpath exports the command palette directly. It is
+useful when the palette is loaded on demand so its code does not have to be in
+the initial page bundle.
 
 #### `Waybar`
 Authentic 26px Omarchy OS top status bar with modular sub-components:

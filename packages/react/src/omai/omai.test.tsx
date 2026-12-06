@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createRef } from 'react';
+import { act, createRef } from 'react';
+import { hydrateRoot } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { OmaiProvider } from '../theme';
 import { HotkeyBar } from './HotkeyBar';
@@ -98,6 +100,23 @@ describe('Walker', () => {
 });
 
 describe('Waybar', () => {
+  it('hydrates safely when the live clock advances after server rendering', async () => {
+    const serverClock = new Date('2026-12-05T23:59:00.000Z');
+    const clientClock = new Date('2026-12-06T00:00:00.000Z');
+    const container = document.createElement('div');
+    container.innerHTML = renderToString(<WaybarClock now={serverClock} />);
+    document.body.appendChild(container);
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    await act(async () => {
+      hydrateRoot(container, <WaybarClock now={clientClock} />);
+    });
+
+    expect(consoleError).not.toHaveBeenCalled();
+    consoleError.mockRestore();
+    container.remove();
+  });
+
   it('renders left/center/right slots, workspaces, layout indicator, and clock', async () => {
     const user = userEvent.setup();
     const onSelect = vi.fn();

@@ -41,6 +41,7 @@ export function Avatar({
 
   const showImage = Boolean(src && !failed);
   const label = alt ?? name;
+  const accessibleLabel = status ? `${label ? `${label}, ` : ''}${status}` : undefined;
 
   return (
     <span
@@ -49,17 +50,20 @@ export function Avatar({
       data-size={size}
       data-shape={shape}
       data-status={status}
+      role={status ? 'img' : undefined}
+      aria-label={accessibleLabel}
       {...rest}
     >
       {showImage ? (
         <img
           className="omai-avatar__image"
           src={src}
-          alt={label ?? ''}
+          alt={status ? '' : label ?? ''}
+          aria-hidden={status ? true : undefined}
           onError={() => setFailed(true)}
         />
       ) : (
-        <span className="omai-avatar__fallback" role={label ? 'img' : undefined} aria-label={label}>
+        <span className="omai-avatar__fallback" role={!status && label ? 'img' : undefined} aria-label={!status ? label : undefined} aria-hidden={status ? true : undefined}>
           {children ?? getInitials(name, alt)}
         </span>
       )}
@@ -67,7 +71,7 @@ export function Avatar({
         <span
           className="omai-avatar__status"
           data-status={status}
-          aria-label={status}
+          aria-hidden="true"
         />
       )}
     </span>

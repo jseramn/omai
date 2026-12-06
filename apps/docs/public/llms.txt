@@ -1,0 +1,27 @@
+# Omai
+
+> Omai is a keyboard-first React 19 component library with 40 components, 16 themes, and CSS design tokens.
+
+## When to use this
+
+Use Omai when building a React 19 interface and you need reusable components, keyboard-accessible controls, OS-inspired layouts, or themed design tokens. Install the React component package with its tokens package, or use only the token package when you need CSS variables and themes. Read the existing application structure and follow the integration guide before changing a project. Verify each API in the component reference.
+
+Omai is a component library, not a hosted API, MCP server, agent runtime, or CLI. React is a peer dependency. The published packages have source-available license terms; review the repository license.
+
+## Official resources
+
+- [Human homepage](https://omai.jseramn.tech/)
+- [Agent guide](https://omai.jseramn.tech/agent)
+- [About Omai](https://omai.jseramn.tech/about)
+- [Contact Omai](https://omai.jseramn.tech/contact)
+- [Privacy notice](https://omai.jseramn.tech/privacy)
+- [Install](https://omai.jseramn.tech/docs/installation)
+- [Components](https://omai.jseramn.tech/docs/components)
+- [Tokens](https://omai.jseramn.tech/docs/tokens)
+- [Themes](https://omai.jseramn.tech/docs/themes)
+- [Integrations](https://omai.jseramn.tech/docs/integrations)
+- [Examples](https://omai.jseramn.tech/examples)
+- [npm components](https://www.npmjs.com/package/@jseramn/omai)
+- [npm tokens](https://www.npmjs.com/package/@jseramn/omai-tokens)
+- [GitHub source](https://github.com/jseramn/omai)
+- [Sitemap](https://omai.jseramn.tech/sitemap.xml)

@@ -1,5 +1,5 @@
 import { Minus, TrendingDown, TrendingUp } from 'lucide-react';
-import type { ComponentPropsWithRef, ReactNode } from 'react';
+import { useId, type ComponentPropsWithRef, type ReactNode } from 'react';
 import type { Tone } from '../types';
 import { cn } from '../utils';
 
@@ -12,6 +12,7 @@ export interface StatCardProps extends ComponentPropsWithRef<'div'> {
   description?: ReactNode;
   tone?: Tone;
   meter?: number;
+  meterLabel?: string;
   sparkline?: readonly number[];
 }
 
@@ -44,11 +45,13 @@ export function StatCard({
   description,
   tone = 'brand',
   meter,
+  meterLabel,
   sparkline,
   className,
   ref,
   ...rest
 }: StatCardProps) {
+  const labelId = `omai-stat-card-label-${useId()}`;
   const deltaTone: Tone =
     delta?.tone ??
     (delta?.direction === 'up'
@@ -67,7 +70,7 @@ export function StatCard({
       {...rest}
     >
       <div className="omai-stat-card__header">
-        <span className="omai-stat-card__label">{label}</span>
+        <span id={labelId} className="omai-stat-card__label">{label}</span>
         {icon ? <span className="omai-stat-card__icon">{icon}</span> : null}
       </div>
 
@@ -101,6 +104,8 @@ export function StatCard({
         <div
           className="omai-stat-card__meter"
           role="progressbar"
+          aria-labelledby={labelId}
+          aria-label={meterLabel ?? (typeof label === 'string' || typeof label === 'number' ? String(label) : undefined)}
           aria-valuenow={meterPercent}
           aria-valuemin={0}
           aria-valuemax={100}
